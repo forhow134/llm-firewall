@@ -1,0 +1,33 @@
+version: '3.8'
+
+# LLM-Firewall - Single Container Deployment
+# Everything (frontend + backend) in one container
+
+services:
+  llm-firewall:
+    build: .
+    container_name: llm-firewall
+    ports:
+      - "8000:8000"  # Web interface + API
+    volumes:
+      - llm-firewall-data:/app/data  # Persist SQLite database
+    environment:
+      - DATABASE_URL=sqlite:///./data/llm_firewall.db
+      - CACHE_TYPE=memory
+      - CACHE_MAX_SIZE=1000
+      - CACHE_TTL=3600
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - SECRET_KEY=${SECRET_KEY:-change-this-in-production}
+      - ENVIRONMENT=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  llm-firewall-data:
+    driver: local

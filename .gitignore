@@ -24,6 +24,15 @@ wheels/
 venv/
 env/
 ENV/
+.venv/
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# Data
+data/
+*.db
 
 # IDE
 .vscode/
